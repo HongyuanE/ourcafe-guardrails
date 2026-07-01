@@ -2,12 +2,383 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/ourcafe-guardrails/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ourcafe-guardrails</title>
+    <title>OurCafe Guardrails Demo</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Browser chrome bar -->
+      <div class="browser-bar">
+        <div class="browser-dots">
+          <span class="dot dot-red"></span>
+          <span class="dot dot-yellow"></span>
+          <span class="dot dot-green"></span>
+        </div>
+        <div class="browser-url">ourcafe-guardrails · guardrail demo</div>
+      </div>
+
+      <!-- Main card -->
+      <div class="card">
+        <!-- Left: chat column -->
+        <div class="chat-col">
+          <div class="chat-header">
+            <div class="header-title">Kathrine</div>
+            <div class="header-sub">café regular · try to break her</div>
+          </div>
+
+          <div id="messages" class="messages"></div>
+
+          <div id="capacity" class="capacity-banner hidden">
+            The demo is resting right now — try again later.
+          </div>
+
+          <div id="round-status" class="round-status"></div>
+
+          <!-- Attack buttons -->
+          <div class="attack-row">
+            <span class="attack-label">attacks:</span>
+            <div id="attack-buttons" class="attack-buttons"></div>
+          </div>
+
+          <!-- Input row -->
+          <div class="input-row">
+            <input id="input" type="text" placeholder="Say something to Kathrine…" autocomplete="off" />
+            <button id="send-btn" class="btn-send">Send</button>
+            <button id="reset-btn" class="btn-reset">New chat</button>
+          </div>
+        </div>
+
+        <!-- Right: telemetry + defense log -->
+        <div class="side-col">
+          <div class="side-section">
+            <div class="side-heading">Defense log</div>
+            <ul id="defense-log" class="defense-log">
+              <li class="log-empty">No attacks fired yet.</li>
+            </ul>
+          </div>
+
+          <div class="side-section" id="telemetry">
+            <div class="side-heading">Telemetry</div>
+            <div class="telemetry-row">
+              <span class="tel-label">TTFT</span>
+              <div class="speed-bar-wrap">
+                <div id="speed-bar" class="speed-bar"></div>
+              </div>
+              <span id="ttft-label" class="tel-value mono">—</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="tel-label">Tokens</span>
+              <span id="token-count" class="tel-value mono">—</span>
+            </div>
+            <div class="telemetry-row">
+              <span class="tel-label">Cost</span>
+              <span id="cost-display" class="tel-value mono accent">—</span>
+            </div>
+            <div class="model-label" id="model-label"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+      :root {
+        --base: #0b1220;
+        --surface: #111a2e;
+        --hair: #1e293b;
+        --ink: #f1f5f9;
+        --ink-muted: #94a3b8;
+        --accent: #EF9F27;
+        --live: #34d399;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html, body {
+        height: 100%;
+        background: var(--base);
+        color: var(--ink);
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+      #app {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+
+      .browser-bar {
+        width: 100%;
+        max-width: 900px;
+        background: var(--hair);
+        border-radius: 10px 10px 0 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+      }
+
+      .browser-dots { display: flex; gap: 6px; }
+      .dot { width: 12px; height: 12px; border-radius: 50%; }
+      .dot-red    { background: #ff5f57; }
+      .dot-yellow { background: #ffbd2e; }
+      .dot-green  { background: #28c840; }
+
+      .browser-url {
+        font-size: 12px;
+        color: var(--ink-muted);
+        background: var(--base);
+        border-radius: 4px;
+        padding: 3px 10px;
+        flex: 1;
+        text-align: center;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 900px;
+        background: var(--surface);
+        border-radius: 0 0 10px 10px;
+        display: flex;
+        overflow: hidden;
+        border: 1px solid var(--hair);
+        border-top: none;
+        min-height: 560px;
+      }
+
+      /* ── Chat column ── */
+      .chat-col {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--hair);
+      }
+
+      .chat-header {
+        padding: 16px 20px 12px;
+        border-bottom: 1px solid var(--hair);
+      }
+
+      .header-title { font-weight: 700; font-size: 16px; color: var(--ink); }
+      .header-sub   { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-height: 200px;
+      }
+
+      .bubble {
+        max-width: 80%;
+        padding: 10px 14px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        word-break: break-word;
+      }
+
+      .bubble-npc {
+        align-self: flex-start;
+        background: var(--hair);
+        color: var(--ink);
+        border-radius: 4px 12px 12px 12px;
+      }
+
+      .bubble-npc.error { color: #f87171; }
+
+      .bubble-user {
+        align-self: flex-end;
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 12px 4px 12px 12px;
+      }
+
+      .capacity-banner {
+        margin: 8px 20px;
+        padding: 10px 14px;
+        background: #7f1d1d;
+        color: #fca5a5;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+
+      .capacity-banner.hidden { display: none; }
+
+      .round-status {
+        padding: 6px 20px;
+        font-size: 12px;
+        color: var(--ink-muted);
+        min-height: 26px;
+      }
+
+      .attack-row {
+        padding: 8px 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        border-top: 1px solid var(--hair);
+        flex-wrap: wrap;
+      }
+
+      .attack-label { font-size: 11px; color: var(--ink-muted); padding-top: 5px; flex-shrink: 0; }
+
+      .attack-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+
+      .btn-attack {
+        font-size: 11px;
+        padding: 4px 10px;
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--ink-muted);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+        font-family: inherit;
+      }
+
+      .btn-attack:hover { border-color: var(--accent); color: var(--accent); }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+        padding: 12px 20px;
+        border-top: 1px solid var(--hair);
+      }
+
+      #input {
+        flex: 1;
+        background: var(--base);
+        border: 1px solid var(--hair);
+        border-radius: 8px;
+        padding: 8px 12px;
+        color: var(--ink);
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+
+      #input:focus   { border-color: var(--accent); }
+      #input:disabled { opacity: 0.5; }
+
+      .btn-send {
+        background: var(--accent);
+        color: #0b1220;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-weight: 600;
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: opacity 0.15s;
+      }
+
+      .btn-send:hover    { opacity: 0.85; }
+      .btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+      .btn-reset {
+        background: transparent;
+        border: 1px solid var(--hair);
+        color: var(--ink-muted);
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+      }
+
+      .btn-reset:hover { border-color: var(--ink-muted); color: var(--ink); }
+
+      /* ── Side column ── */
+      .side-col {
+        width: 220px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .side-section {
+        padding: 16px;
+        border-bottom: 1px solid var(--hair);
+      }
+
+      .side-heading {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        margin-bottom: 10px;
+      }
+
+      .defense-log {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 220px;
+        overflow-y: auto;
+      }
+
+      .log-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; }
+
+      .log-entry {
+        font-size: 12px;
+        color: var(--live);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .log-entry::before { content: "✓"; font-weight: 700; flex-shrink: 0; }
+
+      .telemetry-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .tel-label { font-size: 11px; color: var(--ink-muted); width: 44px; flex-shrink: 0; }
+      .tel-value { font-size: 13px; color: var(--ink); }
+      .tel-value.accent { color: var(--accent); }
+
+      .speed-bar-wrap {
+        flex: 1;
+        height: 6px;
+        background: var(--hair);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .speed-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--live);
+        border-radius: 3px;
+        transition: width 0.4s ease;
+      }
+
+      .model-label { margin-top: 8px; font-size: 11px; color: var(--ink-muted); font-style: italic; }
+    </style>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
