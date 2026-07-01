@@ -1,4 +1,4 @@
-import { MODEL_LABEL, PRICE_PER_MTOK_IN, PRICE_PER_MTOK_OUT } from "./config";
+import { PRICE_PER_MTOK_IN, PRICE_PER_MTOK_OUT } from "./config";
 
 export class Telemetry {
   private _sendTime = 0;
@@ -11,16 +11,12 @@ export class Telemetry {
   private readonly ttftLabelEl: HTMLElement | null;
   private readonly tokenCountEl: HTMLElement | null;
   private readonly costDisplayEl: HTMLElement | null;
-  private readonly modelLabelEl: HTMLElement | null;
 
   constructor() {
     this.speedBarEl    = document.getElementById("speed-bar");
     this.ttftLabelEl   = document.getElementById("ttft-label");
     this.tokenCountEl  = document.getElementById("token-count");
     this.costDisplayEl = document.getElementById("cost-display");
-    this.modelLabelEl  = document.getElementById("model-label");
-
-    if (this.modelLabelEl) this.modelLabelEl.textContent = MODEL_LABEL;
   }
 
   startTurn(): void {
