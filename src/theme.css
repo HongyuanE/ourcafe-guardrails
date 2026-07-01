@@ -1,15 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-:root {
-  --base: #241a15;
-  --surface: #30241b;
-  --hair: #46362b;
-  --ink: #f6efe6;
-  --ink-muted: #c2ad98;
-  --accent: #cf9a5c;
-  --live: #a98a63;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -18,23 +8,14 @@
 
 html, body {
   height: 100%;
-  background: var(--base);
-  color: var(--ink);
   font-family: 'Inter', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+button, input, textarea {
+  font-family: inherit;
 }
 
 code, pre, .mono {
   font-family: 'JetBrains Mono', 'Courier New', monospace;
-}
-
-button {
-  cursor: pointer;
-  font-family: inherit;
-}
-
-input, textarea {
-  font-family: inherit;
 }

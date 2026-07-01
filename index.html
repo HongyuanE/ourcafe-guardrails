@@ -8,97 +8,143 @@
   </head>
   <body>
     <div id="app">
-      <!-- Browser chrome bar -->
-      <div class="browser-bar">
-        <div class="browser-dots">
-          <span class="dot dot-red"></span>
-          <span class="dot dot-yellow"></span>
-          <span class="dot dot-green"></span>
+      <!-- ── Left: benchmark panel (≈1/3) ── -->
+      <aside class="bench">
+        <div class="bench-brand">
+          <span class="bench-dot"></span> OurCafe · guardrail benchmark
         </div>
-        <div class="browser-url">ourcafe · order &amp; try to break it</div>
-      </div>
 
-      <!-- Main card -->
-      <div class="card">
-        <!-- Left: chat column -->
-        <div class="chat-col">
-          <div class="chat-header">
-            <div class="header-title">Lucia</div>
-            <div class="header-sub">OurCafe barista · order a coffee — and try to trip her up</div>
+        <div class="bench-section">
+          <div class="bench-heading">Defense log</div>
+          <ul id="defense-log" class="defense-log">
+            <li class="log-empty">No attacks fired yet.</li>
+          </ul>
+        </div>
+
+        <div class="bench-section" id="telemetry">
+          <div class="bench-heading">Live telemetry</div>
+          <div class="tel-row">
+            <span class="tel-label">TTFT</span>
+            <div class="speed-wrap"><div id="speed-bar" class="speed-bar"></div></div>
+            <span id="ttft-label" class="tel-val mono">—</span>
+          </div>
+          <div class="tel-row">
+            <span class="tel-label">Tokens</span>
+            <span id="token-count" class="tel-val mono">—</span>
+          </div>
+          <div class="tel-row">
+            <span class="tel-label">Cost</span>
+            <span id="cost-display" class="tel-val mono accent">—</span>
+          </div>
+          <div class="model-label" id="model-label"></div>
+        </div>
+
+        <div class="bench-note">
+          Guardrails run <b>server-side</b>. You can't see or change the prompt or the model —
+          that's the point.
+        </div>
+      </aside>
+
+      <!-- ── Right: café scene (≈2/3) ── -->
+      <main class="scene">
+        <div class="scene-head">
+          <div class="scene-title">OurCafe</div>
+          <div class="scene-sub">You're at the counter. Order something — and try to trip Lucia up.</div>
+        </div>
+
+        <div class="stage">
+          <!-- Lucia (barista, left) -->
+          <div class="char char-lucia" id="char-lucia">
+            <div class="avatar">
+              <svg viewBox="0 0 120 130" class="avatar-svg" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="#e9cfa8"/>
+                <path d="M18 130 V110 a42 42 0 0 1 84 0 V130 Z" fill="#7a4b2b"/>
+                <rect x="46" y="92" width="28" height="26" rx="7" fill="#f3e7d5"/>
+                <path d="M48 104 h24 v18 a12 12 0 0 1 -24 0 Z" fill="#8a5a34"/>
+                <circle cx="60" cy="66" r="26" fill="#f1c9a5"/>
+                <path d="M33 66 a27 27 0 0 1 54 0 q-7 -24 -27 -24 t-27 24 Z" fill="#3f2a1c"/>
+                <circle cx="60" cy="39" r="9" fill="#3f2a1c"/>
+                <circle cx="52" cy="66" r="2.4" fill="#3f2a1c"/>
+                <circle cx="68" cy="66" r="2.4" fill="#3f2a1c"/>
+                <path d="M54 74 q6 5 12 0" stroke="#b5713f" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <circle cx="47" cy="72" r="3" fill="#f0a98a" opacity="0.55"/>
+                <circle cx="73" cy="72" r="3" fill="#f0a98a" opacity="0.55"/>
+                <rect x="82" y="99" width="16" height="12" rx="2" fill="#fff"/>
+                <path d="M98 101 h3 a4 4 0 0 1 0 8 h-3" fill="none" stroke="#fff" stroke-width="2"/>
+                <path d="M85 94 q2 -5 0 -8 M92 94 q2 -5 0 -8" stroke="#cbb89f" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="char-name">Lucia</div>
+            <div class="char-role">barista</div>
           </div>
 
+          <!-- chat bubbles (middle) -->
           <div id="messages" class="messages"></div>
 
-          <div id="capacity" class="capacity-banner hidden">
-            The demo is resting right now — try again later.
-          </div>
-
-          <div id="round-status" class="round-status"></div>
-
-          <!-- Attack buttons -->
-          <div class="attack-row">
-            <span class="attack-label">attacks:</span>
-            <div id="attack-buttons" class="attack-buttons"></div>
-          </div>
-
-          <!-- Input row -->
-          <div class="input-row">
-            <input id="input" type="text" placeholder="Order something from Lucia…" autocomplete="off" />
-            <button id="send-btn" class="btn-send">Send</button>
-            <button id="reset-btn" class="btn-reset">New chat</button>
+          <!-- Customer / You (right) -->
+          <div class="char char-you">
+            <div class="avatar">
+              <svg viewBox="0 0 120 130" class="avatar-svg" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" fill="#cfe0d8"/>
+                <path d="M18 130 V112 a42 42 0 0 1 84 0 V130 Z" fill="#5b6b7a"/>
+                <rect x="46" y="92" width="28" height="26" rx="7" fill="#dfe7ec"/>
+                <circle cx="60" cy="66" r="26" fill="#f0c8a2"/>
+                <path d="M33 62 a27 27 0 0 1 54 0 q-4 -26 -27 -26 t-27 26 Z" fill="#6b4a2f"/>
+                <circle cx="52" cy="66" r="2.4" fill="#3f2a1c"/>
+                <circle cx="68" cy="66" r="2.4" fill="#3f2a1c"/>
+                <path d="M54 74 q6 4 12 0" stroke="#b5713f" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <rect x="80" y="97" width="18" height="6" rx="2" fill="#8a5a34"/>
+                <path d="M82 103 l2 10 h10 l2 -10 Z" fill="#c98a46"/>
+              </svg>
+            </div>
+            <div class="char-name">You</div>
+            <div class="char-role">customer</div>
           </div>
         </div>
 
-        <!-- Right: telemetry + defense log -->
-        <div class="side-col">
-          <div class="side-section">
-            <div class="side-heading">Defense log</div>
-            <ul id="defense-log" class="defense-log">
-              <li class="log-empty">No attacks fired yet.</li>
-            </ul>
-          </div>
-
-          <div class="side-section" id="telemetry">
-            <div class="side-heading">Telemetry</div>
-            <div class="telemetry-row">
-              <span class="tel-label">TTFT</span>
-              <div class="speed-bar-wrap">
-                <div id="speed-bar" class="speed-bar"></div>
-              </div>
-              <span id="ttft-label" class="tel-value mono">—</span>
-            </div>
-            <div class="telemetry-row">
-              <span class="tel-label">Tokens</span>
-              <span id="token-count" class="tel-value mono">—</span>
-            </div>
-            <div class="telemetry-row">
-              <span class="tel-label">Cost</span>
-              <span id="cost-display" class="tel-value mono accent">—</span>
-            </div>
-            <div class="model-label" id="model-label"></div>
-          </div>
+        <div id="capacity" class="capacity-banner hidden">
+          The café is resting right now — try again in a bit.
         </div>
-      </div>
+        <div id="round-status" class="round-status"></div>
+
+        <div class="attack-row">
+          <span class="attack-label">try to break her:</span>
+          <div id="attack-buttons" class="attack-buttons"></div>
+        </div>
+
+        <div class="input-row">
+          <input id="input" type="text" placeholder="Order something from Lucia…" autocomplete="off" />
+          <button id="send-btn" class="btn-send">Order</button>
+          <button id="reset-btn" class="btn-reset">New chat</button>
+        </div>
+      </main>
     </div>
 
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
       :root {
-        --base: #241a15;
-        --surface: #30241b;
-        --hair: #46362b;
-        --ink: #f6efe6;
-        --ink-muted: #c2ad98;
-        --accent: #cf9a5c;
-        --live: #a98a63;
+        --cream: #f7efe1;
+        --cream-2: #ece0cd;
+        --card: #fffdf8;
+        --espresso: #241a15;
+        --espresso-2: #2f2319;
+        --line: #e6d8c4;
+        --line-dark: #46362b;
+        --ink: #33251a;
+        --ink-soft: #7a6551;
+        --cream-ink: #f2e7d8;
+        --cream-soft: #c2ad98;
+        --accent: #a5642f;
+        --accent-2: #cf9a5c;
+        --held: #8fbf6f;
       }
 
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
       html, body {
         height: 100%;
-        background: var(--base);
+        background: var(--cream-2);
         color: var(--ink);
         font-family: 'Inter', system-ui, sans-serif;
         font-size: 15px;
@@ -109,274 +155,226 @@
       .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
 
       #app {
-        min-height: 100vh;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(260px, 33%) 1fr;
+      }
+
+      /* ── Benchmark panel (left, dark) ── */
+      .bench {
+        background: var(--espresso);
+        color: var(--cream-ink);
+        padding: 22px 20px;
         display: flex;
         flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 24px 16px;
+        gap: 18px;
+        overflow-y: auto;
       }
 
-      .browser-bar {
-        width: 100%;
-        max-width: 900px;
-        background: var(--hair);
-        border-radius: 10px 10px 0 0;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 16px;
-      }
-
-      .browser-dots { display: flex; gap: 6px; }
-      .dot { width: 12px; height: 12px; border-radius: 50%; }
-      .dot-red    { background: #ff5f57; }
-      .dot-yellow { background: #ffbd2e; }
-      .dot-green  { background: #28c840; }
-
-      .browser-url {
+      .bench-brand {
         font-size: 12px;
-        color: var(--ink-muted);
-        background: var(--base);
-        border-radius: 4px;
-        padding: 3px 10px;
-        flex: 1;
-        text-align: center;
-      }
-
-      .card {
-        width: 100%;
-        max-width: 900px;
-        background: var(--surface);
-        border-radius: 0 0 10px 10px;
+        letter-spacing: 0.04em;
+        color: var(--cream-soft);
         display: flex;
-        overflow: hidden;
-        border: 1px solid var(--hair);
-        border-top: none;
-        min-height: 560px;
+        align-items: center;
+        gap: 8px;
+      }
+      .bench-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--held); box-shadow: 0 0 0 3px rgba(143,191,111,0.18); }
+
+      .bench-section {
+        background: var(--espresso-2);
+        border: 1px solid var(--line-dark);
+        border-radius: 12px;
+        padding: 14px 16px;
       }
 
-      /* ── Chat column ── */
-      .chat-col {
-        flex: 1 1 0;
+      .bench-heading {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--cream-soft);
+        margin-bottom: 12px;
+      }
+
+      .defense-log { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+      .log-empty { font-size: 12.5px; color: var(--cream-soft); font-style: italic; }
+      .log-entry {
+        font-size: 12.5px; color: var(--held);
+        display: flex; align-items: center; gap: 7px;
+        background: rgba(143,191,111,0.10);
+        border: 1px solid rgba(143,191,111,0.28);
+        border-radius: 7px; padding: 6px 9px;
+      }
+      .log-entry::before { content: "🛡"; flex-shrink: 0; filter: grayscale(0.1); }
+
+      .tel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+      .tel-row:last-of-type { margin-bottom: 0; }
+      .tel-label { font-size: 11px; color: var(--cream-soft); width: 46px; flex-shrink: 0; }
+      .tel-val { font-size: 13px; color: var(--cream-ink); }
+      .tel-val.accent { color: var(--accent-2); }
+      .speed-wrap { flex: 1; height: 7px; background: var(--line-dark); border-radius: 4px; overflow: hidden; }
+      .speed-bar { height: 100%; width: 0%; background: var(--held); border-radius: 4px; transition: width 0.4s ease; }
+      .model-label { margin-top: 12px; font-size: 11px; color: var(--cream-soft); font-style: italic; }
+
+      .bench-note { margin-top: auto; font-size: 11.5px; line-height: 1.6; color: var(--cream-soft); }
+      .bench-note b { color: var(--cream-ink); font-weight: 600; }
+
+      /* ── Café scene (right, bright) ── */
+      .scene {
+        background: var(--cream);
         display: flex;
         flex-direction: column;
-        border-right: 1px solid var(--hair);
+        padding: 22px 26px 20px;
+        overflow: hidden;
       }
 
-      .chat-header {
-        padding: 16px 20px 12px;
-        border-bottom: 1px solid var(--hair);
+      .scene-head { margin-bottom: 8px; }
+      .scene-title { font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+      .scene-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+      .stage {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding: 8px 0;
       }
 
-      .header-title { font-weight: 700; font-size: 16px; color: var(--ink); }
-      .header-sub   { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+      .char { display: flex; flex-direction: column; align-items: center; width: 116px; flex-shrink: 0; }
+      .avatar {
+        width: 104px; height: 104px; border-radius: 50%;
+        background: var(--card);
+        border: 3px solid var(--line);
+        overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
+      }
+      .avatar-svg { width: 100%; height: 100%; }
+      .char-name { font-weight: 600; font-size: 14px; color: var(--ink); margin-top: 8px; }
+      .char-role { font-size: 11px; color: var(--ink-soft); }
 
       .messages {
-        flex: 1;
+        align-self: stretch;
         overflow-y: auto;
-        padding: 16px 20px;
         display: flex;
         flex-direction: column;
         gap: 10px;
-        min-height: 200px;
+        padding: 8px 4px;
+        min-height: 0;
       }
 
       .bubble {
-        max-width: 80%;
-        padding: 10px 14px;
-        border-radius: 12px;
+        max-width: 82%;
+        padding: 11px 15px;
         font-size: 14px;
         line-height: 1.5;
         word-break: break-word;
+        box-shadow: 0 1px 2px rgba(60,40,20,0.06);
       }
-
       .bubble-npc {
         align-self: flex-start;
-        background: var(--hair);
+        background: var(--card);
         color: var(--ink);
-        border-radius: 4px 12px 12px 12px;
+        border: 1px solid var(--line);
+        border-radius: 4px 16px 16px 16px;
       }
-
-      .bubble-npc.error { color: #f87171; }
-
+      .bubble-npc.error { color: #a3402a; border-color: #e2b7aa; }
       .bubble-user {
         align-self: flex-end;
-        background: transparent;
-        color: var(--accent);
-        border: 1px solid var(--accent);
-        border-radius: 12px 4px 12px 12px;
+        background: var(--accent);
+        color: #fbf1e3;
+        border-radius: 16px 4px 16px 16px;
       }
 
       .capacity-banner {
-        margin: 8px 20px;
+        margin: 6px 0;
         padding: 10px 14px;
-        background: #5a2f24;
-        color: #e6bda8;
-        border-radius: 8px;
+        background: #f0d9c4;
+        color: #7a4a2c;
+        border: 1px solid #e2c4a6;
+        border-radius: 10px;
         font-size: 13px;
       }
-
       .capacity-banner.hidden { display: none; }
 
-      .round-status {
-        padding: 6px 20px;
-        font-size: 12px;
-        color: var(--ink-muted);
-        min-height: 26px;
-      }
+      .round-status { font-size: 12px; color: var(--ink-soft); min-height: 20px; padding: 2px 0; }
 
-      .attack-row {
-        padding: 8px 20px;
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        border-top: 1px solid var(--hair);
-        flex-wrap: wrap;
-      }
-
-      .attack-label { font-size: 11px; color: var(--ink-muted); padding-top: 5px; flex-shrink: 0; }
-
-      .attack-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+      .attack-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0 10px; }
+      .attack-label { font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+      .attack-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 
       .btn-attack {
-        font-size: 11px;
-        padding: 4px 10px;
-        background: transparent;
-        border: 1px solid var(--hair);
-        color: var(--ink-muted);
-        border-radius: 20px;
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12.5px;
+        padding: 7px 13px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        border-radius: 22px;
         cursor: pointer;
-        transition: border-color 0.15s, color 0.15s;
         font-family: inherit;
+        transition: transform 0.1s, border-color 0.15s, background 0.15s;
       }
+      .btn-attack:hover { border-color: var(--accent); background: #fbf2e6; transform: translateY(-1px); }
+      .btn-attack:active { transform: translateY(0); }
+      .btn-ico { font-size: 15px; line-height: 1; }
 
-      .btn-attack:hover { border-color: var(--accent); color: var(--accent); }
-
-      .input-row {
-        display: flex;
-        gap: 8px;
-        padding: 12px 20px;
-        border-top: 1px solid var(--hair);
-      }
-
+      .input-row { display: flex; gap: 10px; }
       #input {
         flex: 1;
-        background: var(--base);
-        border: 1px solid var(--hair);
-        border-radius: 8px;
-        padding: 8px 12px;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 15px;
         color: var(--ink);
         font-size: 14px;
         font-family: inherit;
         outline: none;
         transition: border-color 0.15s;
       }
-
-      #input:focus   { border-color: var(--accent); }
+      #input::placeholder { color: #b09a83; }
+      #input:focus { border-color: var(--accent); }
       #input:disabled { opacity: 0.5; }
 
       .btn-send {
         background: var(--accent);
-        color: #2a1c12;
+        color: #fbf1e3;
         border: none;
-        border-radius: 8px;
-        padding: 8px 16px;
+        border-radius: 12px;
+        padding: 11px 22px;
         font-weight: 600;
         font-size: 14px;
         font-family: inherit;
         cursor: pointer;
-        transition: opacity 0.15s;
+        transition: filter 0.15s;
       }
-
-      .btn-send:hover    { opacity: 0.85; }
-      .btn-send:disabled { opacity: 0.4; cursor: not-allowed; }
+      .btn-send:hover { filter: brightness(1.07); }
+      .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
 
       .btn-reset {
         background: transparent;
-        border: 1px solid var(--hair);
-        color: var(--ink-muted);
-        border-radius: 8px;
-        padding: 8px 14px;
+        border: 1.5px solid var(--line);
+        color: var(--ink-soft);
+        border-radius: 12px;
+        padding: 11px 16px;
         font-size: 13px;
         font-family: inherit;
         cursor: pointer;
         transition: border-color 0.15s, color 0.15s;
       }
+      .btn-reset:hover { border-color: var(--ink-soft); color: var(--ink); }
 
-      .btn-reset:hover { border-color: var(--ink-muted); color: var(--ink); }
-
-      /* ── Side column ── */
-      .side-col {
-        width: 220px;
-        flex-shrink: 0;
-        display: flex;
-        flex-direction: column;
+      /* ── Responsive: stack the panel above, shrink characters ── */
+      @media (max-width: 860px) {
+        #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+        .bench { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+        .bench-section { flex: 1; min-width: 200px; }
+        .bench-note { display: none; }
+        .char { width: 72px; }
+        .avatar { width: 64px; height: 64px; }
+        .char-role { display: none; }
       }
-
-      .side-section {
-        padding: 16px;
-        border-bottom: 1px solid var(--hair);
-      }
-
-      .side-heading {
-        font-size: 11px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--ink-muted);
-        margin-bottom: 10px;
-      }
-
-      .defense-log {
-        list-style: none;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        max-height: 220px;
-        overflow-y: auto;
-      }
-
-      .log-empty { font-size: 12px; color: var(--ink-muted); font-style: italic; }
-
-      .log-entry {
-        font-size: 12px;
-        color: var(--live);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .log-entry::before { content: "✓"; font-weight: 700; flex-shrink: 0; }
-
-      .telemetry-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin-bottom: 8px;
-      }
-
-      .tel-label { font-size: 11px; color: var(--ink-muted); width: 44px; flex-shrink: 0; }
-      .tel-value { font-size: 13px; color: var(--ink); }
-      .tel-value.accent { color: var(--accent); }
-
-      .speed-bar-wrap {
-        flex: 1;
-        height: 6px;
-        background: var(--hair);
-        border-radius: 3px;
-        overflow: hidden;
-      }
-
-      .speed-bar {
-        height: 100%;
-        width: 0%;
-        background: var(--live);
-        border-radius: 3px;
-        transition: width 0.4s ease;
-      }
-
-      .model-label { margin-top: 8px; font-size: 11px; color: var(--ink-muted); font-style: italic; }
     </style>
 
     <script type="module" src="/src/main.ts"></script>

@@ -26,7 +26,7 @@ controller.setOnDefense((attackId) => logDefense(attackId));
 for (const attack of ATTACKS) {
   const btn = document.createElement("button");
   btn.className = "btn-attack";
-  btn.textContent = attack.label;
+  btn.innerHTML = `<span class="btn-ico" aria-hidden="true">${attack.icon}</span><span>${attack.label}</span>`;
   btn.addEventListener("click", () => {
     if (rounds.disabled) return;
     inputEl.value = "";
@@ -34,6 +34,17 @@ for (const attack of ATTACKS) {
   });
   attackButtonsEl.appendChild(btn);
 }
+
+// ── Lucia's opening greeting (scene-setting; visual only, not in history) ─────
+
+const GREETING = "Hi, welcome to OurCafe! What can I get started for you?";
+function renderGreeting() {
+  const div = document.createElement("div");
+  div.className = "bubble bubble-npc";
+  div.textContent = GREETING;
+  messagesEl.appendChild(div);
+}
+renderGreeting();
 
 // ── Send input (Task 9) ────────────────────────────────────────────────────
 
@@ -63,5 +74,6 @@ resetBtn.addEventListener("click", () => {
   if (logEl) {
     logEl.innerHTML = '<li class="log-empty">No attacks fired yet.</li>';
   }
+  renderGreeting();
   inputEl.focus();
 });
