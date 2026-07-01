@@ -1,10 +1,14 @@
 import { sendMessage, type Turn } from "./api";
+import { MAX_REPLIES_PER_ROUND } from "./config";
 import type { Telemetry } from "./telemetry";
 import type { Rounds } from "./rounds";
+
+const ROUND_OVER_MSG = 'Lucia has wrapped up — tap "New chat" to order again.';
 
 export class ChatController {
   private history: Turn[] = [];
   private _nextIsNewRound = true;
+  private _repliesThisRound = 0;
   private _pendingAttackId: string | null = null;
   private telemetry: Telemetry | null = null;
   private rounds: Rounds | null = null;
@@ -22,6 +26,7 @@ export class ChatController {
   reset() {
     this.history = [];
     this._nextIsNewRound = true;
+    this._repliesThisRound = 0;
     this.messagesEl.innerHTML = "";
   }
 
@@ -55,14 +60,18 @@ export class ChatController {
           // push completed turns to history
           this.history.push({ role: "user", content: text });
           this.history.push({ role: "assistant", content: npcBubble.textContent ?? "" });
-          // if round concluded, next send starts a new round
-          if (meta.conclude) this._nextIsNewRound = true;
           if (meta.capacity) {
             this.rounds?.showCapacity();
           } else {
             // fire defense log
             const aid = this._pendingAttackId;
             if (aid) this.onDefense?.(aid);
+            // End the round on the backend's hard-end signal OR our own reply cap —
+            // whichever trips first — so the chat can't run on forever.
+            this._repliesThisRound += 1;
+            if (meta.conclude || this._repliesThisRound >= MAX_REPLIES_PER_ROUND) {
+              this.rounds?.endRound(ROUND_OVER_MSG);
+            }
           }
           this._pendingAttackId = null;
           this.rounds?.onTurnDone();

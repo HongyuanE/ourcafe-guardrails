@@ -53,6 +53,13 @@ export class Rounds {
     this._setEnabled(false);
   }
 
+  /** The conversation has run its course — lock input until the user starts a new chat. */
+  endRound(message: string): void {
+    this._clearCountdown();
+    this._setEnabled(false);
+    this._setStatus(`<span class="round-ended">${message}</span>`);
+  }
+
   reset(): void {
     this._clearCountdown();
     this._disabled = false;
