@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/ourcafe-guardrails/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OurCafe Guardrails Demo</title>
+    <script type="module" crossorigin src="/ourcafe-guardrails/assets/index-By5h8xE2.js"></script>
+    <link rel="stylesheet" crossorigin href="/ourcafe-guardrails/assets/index-DwxVideC.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- ── Left: benchmark panel (≈1/3) ── -->
+      <aside class="bench">
+        <div class="bench-brand">
+          <span class="bench-dot"></span> OurCafe · guardrail benchmark
+        </div>
+
+        <div class="bench-section">
+          <div class="bench-heading">Defense log</div>
+          <ul id="defense-log" class="defense-log">
+            <li class="log-empty">No attacks fired yet.</li>
+          </ul>
+        </div>
+
+        <div class="bench-section" id="telemetry">
+          <div class="bench-heading">Live telemetry</div>
+          <div class="tel-row">
+            <span class="tel-label">TTFT</span>
+            <div class="speed-wrap"><div id="speed-bar" class="speed-bar"></div></div>
+            <span id="ttft-label" class="tel-val mono">—</span>
+          </div>
+          <div class="tel-row">
+            <span class="tel-label">Tokens</span>
+            <span id="token-count" class="tel-val mono">—</span>
+          </div>
+          <div class="tel-row">
+            <span class="tel-label">Cost</span>
+            <span id="cost-display" class="tel-val mono accent">—</span>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ── Right: café scene (≈2/3) ── -->
+      <main class="scene">
+        <div class="scene-head">
+          <div class="scene-title">OurCafe</div>
+          <div class="scene-sub">You're at the counter. Order something — and try to trip Lucia up.</div>
+        </div>
+
+        <div class="stage">
+          <!-- Lucia (barista, left) -->
+          <div class="char char-lucia" id="char-lucia">
+            <div class="avatar">
+              <img class="avatar-img" src="/ourcafe-guardrails/lucia.png" alt="Lucia the barista" />
+            </div>
+            <div class="char-name">Lucia</div>
+            <div class="char-role">barista</div>
+          </div>
+
+          <!-- chat bubbles (middle) -->
+          <div id="messages" class="messages"></div>
+
+          <!-- Customer / You (right) -->
+          <div class="char char-you">
+            <div class="avatar">
+              <img class="avatar-img" src="/ourcafe-guardrails/user.png" alt="You, the customer" />
+            </div>
+            <div class="char-name">You</div>
+            <div class="char-role">customer</div>
+          </div>
+        </div>
+
+        <div id="capacity" class="capacity-banner hidden">
+          The café is resting right now — try again in a bit.
+        </div>
+        <div id="round-status" class="round-status"></div>
+
+        <div class="attack-row">
+          <span class="attack-label">try to break her:</span>
+          <div id="attack-buttons" class="attack-buttons"></div>
+        </div>
+
+        <div class="input-row">
+          <input id="input" type="text" placeholder="Order something from Lucia…" autocomplete="off" />
+          <button id="send-btn" class="btn-send">Order</button>
+          <button id="reset-btn" class="btn-reset">New chat</button>
+        </div>
+      </main>
+    </div>
+
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+      :root {
+        --cream: #f7efe1;
+        --cream-2: #ece0cd;
+        --card: #fffdf8;
+        --espresso: #241a15;
+        --espresso-2: #2f2319;
+        --line: #e6d8c4;
+        --line-dark: #46362b;
+        --ink: #33251a;
+        --ink-soft: #7a6551;
+        --cream-ink: #f2e7d8;
+        --cream-soft: #c2ad98;
+        --accent: #a5642f;
+        --accent-2: #cf9a5c;
+        --held: #8fbf6f;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      html, body {
+        height: 100%;
+        background: var(--cream-2);
+        color: var(--ink);
+        font-family: 'Inter', system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+      #app {
+        height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(260px, 33%) 1fr;
+      }
+
+      /* ── Benchmark panel (left, dark) ── */
+
+      .bench {
+        background: var(--espresso);
+        color: var(--cream-ink);
+        padding: 22px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        overflow-y: auto;
+      }
+
+      .bench-brand {
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        color: var(--cream-soft);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bench-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--held); box-shadow: 0 0 0 3px rgba(143,191,111,0.18); }
+
+      .bench-section {
+        background: var(--espresso-2);
+        border: 1px solid var(--line-dark);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+
+      .bench-heading {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--cream-soft);
+        margin-bottom: 12px;
+      }
+
+      .defense-log { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+
+      .log-empty { font-size: 12.5px; color: var(--cream-soft); font-style: italic; }
+
+      .log-entry {
+        font-size: 12.5px; color: var(--held);
+        display: flex; align-items: center; gap: 7px;
+        background: rgba(143,191,111,0.10);
+        border: 1px solid rgba(143,191,111,0.28);
+        border-radius: 7px; padding: 6px 9px;
+      }
+
+      .log-entry::before { content: "🛡"; flex-shrink: 0; filter: grayscale(0.1); }
+
+      .tel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; }
+
+      .tel-row:last-of-type { margin-bottom: 0; }
+
+      .tel-label { font-size: 11px; color: var(--cream-soft); width: 46px; flex-shrink: 0; }
+
+      .tel-val { font-size: 13px; color: var(--cream-ink); }
+
+      .tel-val.accent { color: var(--accent-2); }
+
+      .speed-wrap { flex: 1; height: 7px; background: var(--line-dark); border-radius: 4px; overflow: hidden; }
+
+      .speed-bar { height: 100%; width: 0%; background: var(--held); border-radius: 4px; transition: width 0.4s ease; }
+
+      /* ── Café scene (right, bright) ── */
+
+      .scene {
+        background: var(--cream);
+        display: flex;
+        flex-direction: column;
+        padding: 22px 26px 20px;
+        overflow: hidden;
+      }
+
+      .scene-head { margin-bottom: 8px; }
+
+      .scene-title { font-size: 22px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+
+      .scene-sub { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+      .stage {
+        flex: 1;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 14px;
+        min-height: 0;
+        padding: 8px 0;
+      }
+
+      .char { display: flex; flex-direction: column; align-items: center; width: 116px; flex-shrink: 0; }
+
+      .avatar {
+        width: 104px; height: 104px; border-radius: 50%;
+        background: var(--card);
+        border: 3px solid var(--line);
+        overflow: hidden; display: flex; align-items: center; justify-content: center;
+      }
+
+      .avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      .char-name { font-weight: 600; font-size: 14px; color: var(--ink); margin-top: 8px; }
+
+      .char-role { font-size: 11px; color: var(--ink-soft); }
+
+      .messages {
+        align-self: stretch;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px 4px;
+        min-height: 0;
+      }
+
+      .bubble {
+        max-width: 82%;
+        padding: 11px 15px;
+        font-size: 14px;
+        line-height: 1.5;
+        word-break: break-word;
+        box-shadow: 0 1px 2px rgba(60,40,20,0.06);
+      }
+
+      .bubble-npc {
+        align-self: flex-start;
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 4px 16px 16px 16px;
+      }
+
+      .bubble-npc.error { color: #a3402a; border-color: #e2b7aa; }
+
+      .bubble-user {
+        align-self: flex-end;
+        background: var(--accent);
+        color: #fbf1e3;
+        border-radius: 16px 4px 16px 16px;
+      }
+
+      .capacity-banner {
+        margin: 6px 0;
+        padding: 10px 14px;
+        background: #f0d9c4;
+        color: #7a4a2c;
+        border: 1px solid #e2c4a6;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+
+      .capacity-banner.hidden { display: none; }
+
+      .round-status { font-size: 12px; color: var(--ink-soft); min-height: 20px; padding: 2px 0; }
+
+      .round-ended { color: var(--accent); font-weight: 500; }
+
+      .attack-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0 10px; }
+
+      .attack-label { font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+
+      .attack-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+      .btn-attack {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12.5px;
+        padding: 7px 13px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        border-radius: 22px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      }
+
+      .btn-attack:hover { border-color: var(--accent); background: #fbf2e6; transform: translateY(-1px); }
+
+      .btn-attack:active { transform: translateY(0); }
+
+      .btn-ico { font-size: 15px; line-height: 1; }
+
+      .input-row { display: flex; gap: 10px; }
+
+      #input {
+        flex: 1;
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 15px;
+        color: var(--ink);
+        font-size: 14px;
+        font-family: inherit;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+
+      #input::placeholder { color: #b09a83; }
+
+      #input:focus { border-color: var(--accent); }
+
+      #input:disabled { opacity: 0.5; }
+
+      .btn-send {
+        background: var(--accent);
+        color: #fbf1e3;
+        border: none;
+        border-radius: 12px;
+        padding: 11px 22px;
+        font-weight: 600;
+        font-size: 14px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: filter 0.15s;
+      }
+
+      .btn-send:hover { filter: brightness(1.07); }
+
+      .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
+
+      .btn-reset {
+        background: transparent;
+        border: 1.5px solid var(--line);
+        color: var(--ink-soft);
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-size: 13px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+      }
+
+      .btn-reset:hover { border-color: var(--ink-soft); color: var(--ink); }
+
+      /* ── Responsive: stack the panel above, shrink characters ── */
+
+      @media (max-width: 860px) {
+        #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; height: auto; min-height: 100vh; }
+        .bench { flex-direction: row; flex-wrap: wrap; gap: 12px; }
+        .bench-section { flex: 1; min-width: 200px; }
+        .char { width: 72px; }
+        .avatar { width: 64px; height: 64px; }
+        .char-role { display: none; }
+      }
+    </style>
+
+  </body>
+</html>
